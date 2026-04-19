@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centre Monitoring Dashboard</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --primary:#0f766e;
+      --primary-dark:#115e59;
+      --danger:#b91c1c;
+      --warning:#d97706;
+      --success:#15803d;
+      --border:#dbe3ea;
+      --shadow:0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .wrap{
+      max-width:1400px;
+      margin:0 auto;
+      padding:24px;
+    }
+    .topbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:16px;
+      flex-wrap:wrap;
+      margin-bottom:20px;
+    }
+    h1{
+      margin:0;
+      font-size:28px;
+      line-height:1.2;
+    }
+    .sub{
+      color:var(--muted);
+      margin-top:6px;
+      font-size:14px;
+    }
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    button{
+      border:none;
+      background:var(--primary);
+      color:#fff;
+      padding:10px 16px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+    }
+    button:hover{background:var(--primary-dark)}
+    .ghost{
+      background:#fff;
+      color:var(--text);
+      border:1px solid var(--border);
+    }
+
+    .filters{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:14px;
+      margin-bottom:20px;
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .field label{
+      font-size:13px;
+      color:var(--muted);
+      font-weight:600;
+    }
+    .field input,.field select{
+      width:100%;
+      padding:11px 12px;
+      border:1px solid var(--border);
+      border-radius:10px;
+      background:#fff;
+      font-size:14px;
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:16px;
+      margin-bottom:20px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .kpi-label{
+      font-size:13px;
+      color:var(--muted);
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+    .kpi-value{
+      margin-top:8px;
+      font-size:34px;
+      font-weight:800;
+    }
+    .kpi-note{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:20px;
+      margin-bottom:20px;
+    }
+    .panel{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+    .panel h2{
+      margin:0 0 14px 0;
+      font-size:18px;
+    }
+
+    .status-list{
+      display:grid;
+      gap:12px;
+    }
+    .status-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fbfdff;
+    }
+    .badge{
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:700;
+      white-space:nowrap;
+    }
+    .badge-green{background:#dcfce7;color:#166534}
+    .badge-red{background:#fee2e2;color:#991b1b}
+    .badge-amber{background:#fef3c7;color:#92400e}
+    .badge-slate{background:#e5e7eb;color:#374151}
+
+    .table-wrap{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+      overflow:hidden;
+    }
+    .table-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .table-head h2{
+      margin:0;
+      font-size:18px;
+    }
+    .count-note{
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .table-scroll{
+      overflow:auto;
+      border:1px solid var(--border);
+      border-radius:12px;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:1200px;
+      background:#fff;
+    }
+    th,td{
+      padding:12px 10px;
+      border-bottom:1px solid var(--border);
+      text-align:left;
+      font-size:14px;
+      vertical-align:top;
+    }
+    th{
+      background:#f8fafc;
+      color:#334155;
+      position:sticky;
+      top:0;
+      z-index:1;
+    }
+    tr:hover td{
+      background:#fcfcfd;
+    }
+
+    .loading,.empty{
+      padding:30px;
+      text-align:center;
+      color:var(--muted);
+    }
+    .footer-note{
+      margin-top:12px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    @media (max-width: 960px){
+      .grid{
+        grid-template-columns:1fr;
+      }
+      .kpi-value{
+        font-size:28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>Centre Monitoring Dashboard</h1>
+        <div class="sub">Live data pulled dynamically from Google Sheet</div>
+      </div>
+      <div class="actions">
+        <button class="ghost" onclick="loadData()">Refresh Data</button>
+        <button onclick="exportCSV()">Export Filtered CSV</button>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="field">
+        <label for="searchBox">Search</label>
+        <input type="text" id="searchBox" placeholder="Search centre, village, block, code..." oninput="applyFilters()">
+      </div>
+
+      <div class="field">
+        <label for="tehsilFilter">Tehsil / Sub Division</label>
+        <select id="tehsilFilter" onchange="applyFilters()">
+          <option value="All">All</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="capacityFilter">Capacity Flag</label>
+        <select id="capacityFilter" onchange="applyFilters()">
+          <option value="All">All</option>
+          <option value="Adequate (≥10 chairs)">Adequate (≥10 chairs)</option>
+          <option value="Low Capacity (<10 chairs)">Low Capacity (&lt;10 chairs)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="waterFilter">Water Safety</label>
+        <select id="waterFilter" onchange="applyFilters()">
+          <option value="All">All</option>
+          <option value="Safe">Safe</option>
+          <option value="Unsafe">Unsafe</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="brandingFilter">Branding</label>
+        <select id="brandingFilter" onchange="applyFilters()">
+          <option value="All">All</option>
+          <option value="Compliant">Compliant</option>
+          <option value="Non-Compliant">Non-Compliant</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="kpi-label">Total Entries</div>
+        <div class="kpi-value" id="totalEntries">0</div>
+        <div class="kpi-note">All filtered sheet rows</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Adequate Capacity</div>
+        <div class="kpi-value" id="adequateCount">0</div>
+        <div class="kpi-note">10 chairs or more</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Low Capacity</div>
+        <div class="kpi-value" id="lowCapacityCount">0</div>
+        <div class="kpi-note">Fewer than 10 chairs</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Water Safe</div>
+        <div class="kpi-value" id="waterSafeCount">0</div>
+        <div class="kpi-note">Based on source data</div>
+      </div>
+
+      <div class="card">
+        <div class="kpi-label">Branding Compliant</div>
+        <div class="kpi-value" id="brandingCount">0</div>
+        <div class="kpi-note">Based on source data</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>Current Status</h2>
+        <div class="status-list">
+          <div class="status-row">
+            <div>Total filtered records</div>
+            <div class="badge badge-slate" id="statusTotal">0</div>
+          </div>
+          <div class="status-row">
+            <div>Adequate capacity centres</div>
+            <div class="badge badge-green" id="statusAdequate">0</div>
+          </div>
+          <div class="status-row">
+            <div>Low capacity centres</div>
+            <div class="badge badge-amber" id="statusLow">0</div>
+          </div>
+          <div class="status-row">
+            <div>Unsafe water cases</div>
+            <div class="badge badge-red" id="statusUnsafe">0</div>
+          </div>
+          <div class="status-row">
+            <div>Branding non-compliant</div>
+            <div class="badge badge-red" id="statusBranding">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Definition Used</h2>
+        <div style="line-height:1.8; color:var(--text); font-size:14px;">
+          <p><strong>Adequate Capacity:</strong> 10 chairs or more</p>
+          <p><strong>Low Capacity:</strong> fewer than 10 chairs</p>
+          <p><strong>Data Source:</strong> dynamic rows from Google Sheet</p>
+          <p><strong>Refresh:</strong> click “Refresh Data” to pull latest records</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-head">
+        <h2>All Entries</h2>
+        <div class="count-note" id="tableCountNote">Showing 0 records</div>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr id="tableHeaderRow"></tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="20" class="loading">Loading data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="footer-note">
+        This table shows all filtered records returned by the sheet-backed Apps Script function.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let rawData = [];
+    let filteredData = [];
+    let headers = [];
+
+    function normalizeKey(obj, possibleKeys) {
+      for (const key of possibleKeys) {
+        if (obj.hasOwnProperty(key)) return obj[key];
+      }
+      return '';
+    }
+
+    function toNumber(value) {
+      const num = Number(String(value ?? '').replace(/[^\d.-]/g, ''));
+      return isNaN(num) ? 0 : num;
+    }
+
+    function getChairs(row) {
+      return toNumber(
+        normalizeKey(row, [
+          'No. of Chairs',
+          'No of Chairs',
+          'Chairs',
+          'Chair Count',
+          'Number of Chairs'
+        ])
+      );
+    }
+
+    function getCapacityFlag(row) {
+      const chairs = getChairs(row);
+      return chairs >= 10 ? 'Adequate (≥10 chairs)' : 'Low Capacity (<10 chairs)';
+    }
+
+    function getTehsil(row) {
+      return normalizeKey(row, [
+        'Tehsil',
+        'Sub Division',
+        'Subdivision',
+        'Tehsil / Sub Division'
+      ]) || '';
+    }
+
+    function getWaterStatus(row) {
+      const val = String(normalizeKey(row, [
+        'Water Safety',
+        'Water Safe',
+        'Safe Drinking Water',
+        'Drinking Water Status'
+      ]) || '').trim().toLowerCase();
+
+      if (['safe', 'yes', 'available', 'ok', 'compliant'].includes(val)) return 'Safe';
+      if (['unsafe', 'no', 'not available', 'contaminated', 'non-compliant'].includes(val)) return 'Unsafe';
+      return val ? val.charAt(0).toUpperCase() + val.slice(1) : '';
+    }
+
+    function getBrandingStatus(row) {
+      const val = String(normalizeKey(row, [
+        'Branding',
+        'Branding Status',
+        'Branding Compliance',
+        'IEC Branding'
+      ]) || '').trim().toLowerCase();
+
+      if (['compliant', 'yes', 'done', 'available', 'present'].includes(val)) return 'Compliant';
+      if (['non-compliant', 'no', 'not done', 'absent', 'missing'].includes(val)) return 'Non-Compliant';
+      return val ? val.charAt(0).toUpperCase() + val.slice(1) : '';
+    }
+
+    function enrichRow(row) {
+      const copy = { ...row };
+      copy['Capacity Flag'] = getCapacityFlag(row);
+      copy['Water Status Derived'] = getWaterStatus(row);
+      copy['Branding Status Derived'] = getBrandingStatus(row);
+      return copy;
+    }
+
+    function loadData() {
+      document.getElementById('tableBody').innerHTML =
+        '<tr><td colspan="20" class="loading">Loading data...</td></tr>';
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          rawData = (data || []).map(enrichRow);
+
+          if (rawData.length === 0) {
+            headers = [];
+            filteredData = [];
+            renderTable();
+            renderKPIs();
+            populateFilters();
+            return;
+          }
+
+          const headerSet = new Set();
+          rawData.forEach(row => Object.keys(row).forEach(k => headerSet.add(k)));
+          headers = Array.from(headerSet);
+
+          populateFilters();
+          applyFilters();
+        })
+        .withFailureHandler(function(error) {
+          document.getElementById('tableBody').innerHTML =
+            '<tr><td colspan="20" class="loading">Error loading data: ' +
+            (error && error.message ? error.message : error) +
+            '</td></tr>';
+        })
+        .getAllEntries();
+    }
+
+    function populateFilters() {
+      const tehsilSelect = document.getElementById('tehsilFilter');
+      const current = tehsilSelect.value;
+
+      const tehsils = [...new Set(rawData.map(getTehsil).filter(Boolean))].sort();
+
+      tehsilSelect.innerHTML = '<option value="All">All</option>' +
+        tehsils.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+
+      if ([...tehsilSelect.options].some(o => o.value === current)) {
+        tehsilSelect.value = current;
+      }
+    }
+
+    function applyFilters() {
+      const search = document.getElementById('searchBox').value.trim().toLowerCase();
+      const tehsil = document.getElementById('tehsilFilter').value;
+      const capacity = document.getElementById('capacityFilter').value;
+      const water = document.getElementById('waterFilter').value;
+      const branding = document.getElementById('brandingFilter').value;
+
+      filteredData = rawData.filter(row => {
+        if (tehsil !== 'All' && getTehsil(row) !== tehsil) return false;
+        if (capacity !== 'All' && row['Capacity Flag'] !== capacity) return false;
+        if (water !== 'All' && row['Water Status Derived'] !== water) return false;
+        if (branding !== 'All' && row['Branding Status Derived'] !== branding) return false;
+
+        if (search) {
+          const haystack = Object.values(row).join(' ').toLowerCase();
+          if (!haystack.includes(search)) return false;
+        }
+        return true;
+      });
+
+      renderKPIs();
+      renderTable();
+    }
+
+    function renderKPIs() {
+      const total = filteredData.length;
+      const adequate = filteredData.filter(r => r['Capacity Flag'] === 'Adequate (≥10 chairs)').length;
+      const low = filteredData.filter(r => r['Capacity Flag'] === 'Low Capacity (<10 chairs)').length;
+      const safe = filteredData.filter(r => r['Water Status Derived'] === 'Safe').length;
+      const unsafe = filteredData.filter(r => r['Water Status Derived'] === 'Unsafe').length;
+      const compliant = filteredData.filter(r => r['Branding Status Derived'] === 'Compliant').length;
+      const nonCompliant = filteredData.filter(r => r['Branding Status Derived'] === 'Non-Compliant').length;
+
+      document.getElementById('totalEntries').textContent = total;
+      document.getElementById('adequateCount').textContent = adequate;
+      document.getElementById('lowCapacityCount').textContent = low;
+      document.getElementById('waterSafeCount').textContent = safe;
+      document.getElementById('brandingCount').textContent = compliant;
+
+      document.getElementById('statusTotal').textContent = total;
+      document.getElementById('statusAdequate').textContent = adequate;
+      document.getElementById('statusLow').textContent = low;
+      document.getElementById('statusUnsafe').textContent = unsafe;
+      document.getElementById('statusBranding').textContent = nonCompliant;
+
+      document.getElementById('tableCountNote').textContent = `Showing ${total} records`;
+    }
+
+    function renderTable() {
+      const headerRow = document.getElementById('tableHeaderRow');
+      const tbody = document.getElementById('tableBody');
+
+      if (!headers.length) {
+        headerRow.innerHTML = '';
+        tbody.innerHTML = '<tr><td colspan="20" class="empty">No data found.</td></tr>';
+        return;
+      }
+
+      headerRow.innerHTML = headers.map(h => `<th>${escapeHtml(h)}</th>`).join('');
+
+      if (!filteredData.length) {
+        tbody.innerHTML = `<tr><td colspan="${headers.length}" class="empty">No matching records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredData.map(row => {
+        return '<tr>' + headers.map(h => `<td>${escapeHtml(formatCell(row[h]))}</td>`).join('') + '</tr>';
+      }).join('');
+    }
+
+    function formatCell(value) {
+      if (value === null || value === undefined || value === '') return '-';
+      if (Object.prototype.toString.call(value) === '[object Date]') {
+        return new Date(value).toLocaleDateString();
+      }
+      return String(value);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function exportCSV() {
+      if (!filteredData.length || !headers.length) return;
+
+      const csv = [
+        headers.join(','),
+        ...filteredData.map(row =>
+          headers.map(h => {
+            const val = formatCell(row[h]).replace(/"/g, '""');
+            return `"${val}"`;
+          }).join(',')
+        )
+      ].join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'filtered_dashboard_data.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.onload = loadData;
+  </script>
+</body>
+</html>
